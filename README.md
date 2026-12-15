@@ -1,92 +1,258 @@
-# ✈️ TripPick — 전국 관광지 탐색 & 나만의 여행 리스트
+<div align="center">
 
-> 한국관광공사 Open API로 전국의 관광지를 찾고, 찜한 장소들로 **이동거리가 가장 짧은 여행 코스를 자동으로 설계**해주는 웹 서비스입니다.
-> "정보 조회"에서 끝나지 않고 **찜 → 동선 최적화 → 코스 저장**까지 여행 계획 전 과정을 한 곳에서 해결합니다.
+# ✈️ TripPick
 
-- 🔗 **배포 주소**: https://seungheeko5.github.io/trip-pick/
-- 📦 **레포지토리**: https://github.com/SeungHeeKo5/trip-pick
+### "검색에서 끝나는 관광 앱" 말고, **여행 계획이 완성되는 웹앱**
+
+찜한 관광지들로 **이동거리가 가장 짧은 여행 코스를 자동 설계**해주는 공공데이터 기반 여행 플래너
+
+<br>
+
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-바로_접속하기-0e7c86?style=for-the-badge)](https://seungheeko5.github.io/trip-pick/)
+
+![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Firebase](https://img.shields.io/badge/Firebase_Auth_·_Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=flat-square&logo=github&logoColor=white)
+![Open API](https://img.shields.io/badge/한국관광공사_Open_API-0e7c86?style=flat-square)
+
+**🔗 배포** https://seungheeko5.github.io/trip-pick/ &nbsp;|&nbsp; **📦 레포** https://github.com/SeungHeeKo5/trip-pick
+
+</div>
 
 ---
 
-## 1. 선택한 Open API
+## 📌 한눈에 보기
+
 | 항목 | 내용 |
 |---|---|
-| API | **한국관광공사_국문 관광정보 서비스_GW** (공공데이터포털) |
-| 호출 주소 | `https://apis.data.go.kr/B551011/KorService2` |
-| 사용 기능 | `areaBasedList2` (지역·유형별 목록), `searchKeyword2` (키워드 검색), `locationBasedList2` (내 주변), `detailCommon2` (상세 정보) |
-| 응답 형식 | JSON (`_type=json`) |
+| **선택 Open API** | 한국관광공사_국문 관광정보 서비스_GW (KorService2) |
+| **핵심 가치** | 공공데이터를 **보여주기만** 하지 않고, 좌표 데이터를 **계산·가공**해 "최적 여행 동선"이라는 새 정보를 만든다 |
+| **핵심 기능** | 회원가입·로그인 / 관광지 검색 / 찜 / 별점 리뷰 / 최근 검색·관심 지역 / **최적 코스 자동 생성** / 내 주변 여행지 / 랜덤 추천 |
+| **기술 스택** | HTML · CSS · Vanilla JavaScript(ES Modules) · Firebase Authentication · Cloud Firestore · GitHub Pages |
 
-## 2. 주요 기능
+---
 
-### ① 기본 기능 — 회원가입 / 로그인
-- Firebase Authentication(이메일/비밀번호) 기반 회원가입·로그인·로그아웃
-- 회원가입 항목: **이메일(ID)**, **비밀번호**, **이름**
-  - 이메일 형식 실시간 검증, 비밀번호 6자 이상·재입력 일치 확인
-  - Firebase 오류 코드를 한국어 메시지로 변환해 표시
-- 이름은 Auth `displayName`과 Firestore `users/{uid}`에 함께 저장해 헤더·마이페이지에 "OO님"으로 표시
-- 로그인 상태 유지 (`onAuthStateChanged`)
+## 📸 화면 미리보기
 
-### ② 관광정보 조회
-- 지역(17개 시·도) × 유형(관광지·문화시설·축제·여행코스·레포츠·숙박·쇼핑·음식점) × 키워드 조합 검색
-- 카드형 결과 목록, 더 보기(페이지네이션), 로딩 스켈레톤 / 결과 없음 / 오류 + 다시 시도 처리
-- 상세 모달: 대표 이미지, 주소, 문의처, 소개글, 홈페이지, 카카오맵 지도 링크
+<table>
+<tr>
+<th width="34%">🔍 탐색 · 내 주변 여행지</th>
+<th width="33%">🗺️ 최적 코스 자동 생성</th>
+<th width="33%">👤 마이페이지</th>
+</tr>
+<tr>
+<td><img src="screenshot-explore.jpg" alt="탐색 화면 - 내 주변 10km 관광지를 가까운 순으로 거리와 함께 표시"></td>
+<td><img src="screenshot-course.jpg" alt="코스 만들기 화면 - 제주 5곳을 최적 순서로 정렬, 51.1km 단축"></td>
+<td><img src="screenshot-mypage.jpg" alt="마이페이지 - 관심 지역, 최근 검색, 찜 목록, 내 리뷰"></td>
+</tr>
+<tr>
+<td>현재 위치 기준 <b>반경 10km 관광지를 가까운 순</b>으로, 거리(486m, 588m…)와 함께 표시</td>
+<td>제주 관광지 5곳 → <b>최적 순서로 재정렬해 51.1km 단축</b>, 구간별 거리·시간·길찾기 제공</td>
+<td>관심 지역 · 최근 검색 · 찜 목록 · 내가 쓴 리뷰를 <b>계정별로 저장·관리</b></td>
+</tr>
+</table>
 
-### ③ 자율 선택 기능 (예시 1·2·3 모두 구현)
-| 기능 | 설명 | 저장 위치 |
+---
+
+## 💡 기획 의도 — 왜 TripPick인가?
+
+여행을 계획할 때 실제로 겪는 과정은 이렇습니다.
+
+```
+① 관광지 검색  →  ② 마음에 드는 곳 캡처·메모  →  ③ 지도 앱 열고 순서 고민  →  ④ 일정표 따로 정리
+       (관광 앱)            (메모 앱)                    (지도 앱)                  (메모 앱)
+```
+
+**앱을 3~4개 오가야 하고, "어떤 순서로 돌아야 덜 헤매는지"는 사람이 직접 계산**해야 합니다.
+대부분의 관광정보 서비스는 ①에서 멈춥니다.
+
+> **TripPick은 ①~④를 한 화면에서 끝냅니다.**
+> 검색 → ❤️ 찜 → ✨ 버튼 한 번 → **최단 동선 코스 완성 & 저장**
+
+### 일반 관광정보 웹앱과의 차이
+
+| 구분 | 일반적인 관광정보 웹앱 | **TripPick** |
 |---|---|---|
-| ❤️ **찜(북마크)** | 카드·상세에서 찜 추가/취소, 마이페이지에서 목록 조회·삭제 | `users/{uid}/bookmarks/{contentId}` |
-| ✍️ **별점 리뷰** | 장소별 1~5점 별점 + 후기 작성·수정·삭제, 평균 별점 표시, 다른 사용자 리뷰 열람, 마이페이지 "내가 쓴 리뷰" | `places/{contentId}/reviews/{uid}`, `users/{uid}/reviews/{contentId}` |
-| 🕘 **최근 검색 기록** | 검색 조건(지역·유형·키워드) 최대 8개 저장, 칩 클릭으로 재검색, 개별/전체 삭제 | `users/{uid}.recentSearches` |
-| 📌 **관심 지역 고정** | 관심 지역을 저장하면 **재접속 시 자동으로 해당 지역 목록을 불러옴** (미설정 시 마지막 검색 조건 복원) | `users/{uid}.favoriteArea`, `lastFilter` |
+| 데이터 활용 | API 응답을 목록으로 **표시** | 좌표를 **계산**해 새로운 정보(최적 순서·거리·시간) **생성** |
+| 사용자의 역할 | 정보를 "읽고 끝" | 정보를 모아 **나만의 여행 코스를 완성** |
+| 찜(북마크) | 저장하고 끝 | 찜 목록이 **코스 설계의 재료**가 됨 |
+| 위치 활용 | 지역 선택만 가능 | **내 위치 기준** 주변 탐색 + **내 위치에서 출발**하는 코스 |
+| 결정 도움 | 없음 | 🎲 **랜덤 추천**으로 결정 고민 해소 |
+| 재방문 경험 | 매번 처음부터 검색 | **관심 지역·마지막 검색 조건 자동 복원** |
 
-### ④ 차별화 기능 ✨
-| 기능 | 설명 |
+---
+
+## ✨ 차별화 기능
+
+### 1️⃣ 🗺️ 최적 여행 코스 자동 생성 — *TripPick의 핵심*
+
+찜한 장소 중 가고 싶은 곳을 체크하고 **"✨ 최적 동선 만들기"** 를 누르면:
+
+- 📍 **가장 짧은 방문 순서**를 자동으로 정렬
+- 📏 **구간별 거리 · 예상 이동시간**, 총 이동거리 표시
+- 📉 **"선택한 순서 대비 ○km 단축"** — 최적화 효과를 숫자로 보여줌
+- 🗺️ **SVG 동선 지도**로 경로를 한눈에 확인
+- 🚗 구간마다 **카카오맵 길찾기** 바로가기
+- ⭐ **"내 현재 위치에서 출발"** 옵션
+- 💾 코스 이름을 붙여 **저장 · 불러오기 · 삭제** (Firestore)
+
+#### 어떻게 계산하나요? (알고리즘)
+
+관광공사 API는 관광지마다 **좌표(위도 `mapy`, 경도 `mapx`)** 를 제공합니다. 이 값을 이용해 세 단계로 경로를 찾습니다.
+
+```mermaid
+flowchart LR
+    A["📥 찜한 장소의<br/>좌표 수집"] --> B["📏 하버사인 공식<br/>두 지점 간 실제 거리"]
+    B --> C["🧭 최근접 이웃<br/>가장 가까운 곳부터 방문"]
+    C --> D["🔁 2-opt 개선<br/>경로 일부를 뒤집어<br/>더 짧으면 채택"]
+    D --> E["✅ 최적 코스<br/>+ 거리·시간 계산"]
+```
+
+| 단계 | 쉽게 말하면 |
 |---|---|
-| 🗺️ **최적 여행 코스 자동 생성** | 찜한 장소를 선택하면 API의 좌표(mapx, mapy)로 하버사인 거리를 계산하고 **최근접 이웃 + 2-opt 알고리즘**으로 총 이동거리가 가장 짧은 방문 순서를 찾아줌. 구간별 거리·예상 이동시간, 총거리, "선택 순서 대비 단축 거리", SVG 동선 지도, 구간별 카카오맵 길찾기 링크 제공. "내 위치에서 출발" 옵션 지원. 코스는 `users/{uid}/courses`에 저장·불러오기·삭제 |
-| 📍 **내 주변 여행지** | 브라우저 위치 정보(Geolocation)로 반경 10km 내 관광지를 가까운 순으로 조회하고 거리 표시 (`locationBasedList2`) |
-| 🎲 **오늘 어디 갈까?** | 검색 결과 카드 중 하나를 룰렛 애니메이션으로 무작위 추천 후 상세 정보 표시 |
+| **하버사인 공식** | 지구가 둥글다는 점을 반영해 두 좌표 사이의 실제 거리(km)를 계산 |
+| **최근접 이웃** | "지금 위치에서 제일 가까운 곳으로 간다"를 반복해 초기 경로 생성 |
+| **2-opt** | 경로가 서로 꼬여 있는 구간(X자 교차)을 풀어 총거리를 더 줄임 |
 
-## 3. 기술 스택
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES Modules) — 빌드 과정 없이 정적 파일로 동작
-- **Backend/DB**: Firebase Authentication, Cloud Firestore (CDN 모듈 v10)
-- **Open API**: 공공데이터포털 한국관광공사 관광정보 서비스
-- **Deploy**: GitHub Pages
+> 출발지를 지정하지 않으면 **모든 장소를 출발점으로 한 번씩 시도**해 그중 가장 짧은 경로를 고릅니다.
 
-## 4. 데이터 구조 & 보안
+#### 실제 결과 예시 — 제주 관광지 5곳
+
+| | 찜한 순서대로 이동 | **TripPick 최적 코스** |
+|---|---|---|
+| 순서 | 하모해변 → 한림항 → 새섬공원 → 조랑말체험공원 → 발자국화석공원 | **한림항 → 하모해변 → 발자국화석공원 → 새섬공원 → 조랑말체험공원** |
+| 총 이동거리 | 약 125.1km | **74.0km (약 111분)** |
+| 효과 | — | 🎯 **51.1km 단축 (약 41% 감소)** |
+
+### 2️⃣ 📍 내 주변 여행지
+
+브라우저 위치 정보(Geolocation)로 현재 위치를 받아, 관광공사 **위치기반 조회 API(`locationBasedList2`)** 로 **반경 10km 안의 관광지를 가까운 순**으로 보여주고 각 카드에 거리를 표시합니다.
+
+### 3️⃣ 🎲 오늘 어디 갈까? — 랜덤 추천
+
+검색 결과 카드 위로 **룰렛 애니메이션**이 돌아가다 멈추고, 선택된 장소의 상세 정보가 열립니다. "어디 갈지 못 정하겠다"는 사용자를 위한 기능입니다.
+
+---
+
+## ✅ 과제 요구사항 충족표
+
+| 요구사항 | 구현 내용 | 상태 |
+|---|---|:---:|
+| Open API 1종 선택·연동 | 한국관광공사 국문 관광정보 서비스 (목록·키워드·위치기반·상세 4종 오퍼레이션) | ✅ |
+| 회원가입: 이메일 ID + 유효성 검증 | 정규식 검증 + 입력 중 실시간 안내 | ✅ |
+| 회원가입: 비밀번호 | 6자 이상, 비밀번호 확인 일치 검사 | ✅ |
+| 회원가입: 이름 저장 및 화면 반영 | Auth `displayName` + Firestore `users` 이중 저장 → 헤더·마이페이지에 "OO님" 표시 | ✅ |
+| 로그인 / 로그아웃 / 상태 유지 | Firebase Authentication, `onAuthStateChanged` | ✅ |
+| 자율 기능 예시 1 — 북마크 | 찜 추가·취소, 마이페이지 목록 조회·삭제 | ✅ |
+| 자율 기능 예시 2 — 메모/리뷰 | 1~5점 별점 + 후기 작성·수정·삭제, 평균 별점, 다른 사용자 리뷰 열람, 내 리뷰 모아보기 | ✅ |
+| 자율 기능 예시 3 — 최근 검색·맞춤 설정 | 최근 검색 8개 저장·재검색·삭제, **관심 지역 저장 → 재접속 시 자동 불러오기** | ✅ |
+| **추가 기능 (차별화)** | **최적 코스 자동 생성**, 내 주변 여행지, 랜덤 추천 | ⭐ |
+| GitHub Pages 배포 | 빌드 없는 정적 구조, HTTPS 호출 | ✅ |
+
+---
+
+## 🧭 사용자 흐름
+
+```mermaid
+flowchart TD
+    S([접속]) --> L{로그인?}
+    L -- 아니오 --> G[회원가입 / 로그인]
+    G --> H
+    L -- 예 --> R[관심 지역 · 마지막 검색 조건<br/>자동 복원]
+    R --> H[🔍 관광지 탐색<br/>지역 · 유형 · 키워드 · 내 주변 · 랜덤]
+    H --> D[상세 보기<br/>사진 · 소개 · 지도]
+    D --> B[❤️ 찜하기]
+    D --> V[✍️ 별점 리뷰]
+    B --> C[🗺️ 코스 만들기<br/>최적 동선 자동 계산]
+    C --> SV[💾 코스 저장]
+    SV --> M[👤 마이페이지<br/>찜 · 리뷰 · 검색기록 · 관심지역]
 ```
-users/{uid}                     name, email, favoriteArea, lastFilter, recentSearches[], createdAt
- ├─ bookmarks/{contentId}       title, image, addr, contentTypeId, mapx, mapy, createdAt
- ├─ courses/{autoId}            title, stops[{id,title,lat,lng}], totalKm, createdAt
- └─ reviews/{contentId}         title, rating, text, updatedAt   (내 리뷰 사본)
-places/{contentId}/reviews/{uid} uid, name, rating, text, createdAt, updatedAt
+
+---
+
+## 🏗️ 시스템 구조
+
+```mermaid
+flowchart LR
+    U["🧑 사용자 브라우저<br/>(GitHub Pages 정적 사이트)"]
+    U -- "관광지 목록·상세·주변 조회<br/>HTTPS / JSON" --> API["🏛️ 한국관광공사<br/>Open API"]
+    U -- "회원가입·로그인" --> AUTH["🔐 Firebase<br/>Authentication"]
+    U -- "찜·리뷰·검색기록·코스" --> DB[("🗄️ Cloud<br/>Firestore")]
 ```
-- Firestore 보안 규칙(`firestore.rules`): 사용자 데이터는 **본인만** 읽기/쓰기, 리뷰는 누구나 읽기 가능하지만 **본인 리뷰만** 작성·수정·삭제, 별점 1~5 정수 / 내용 300자 이하 검증
-- API 응답 문자열은 모두 HTML 이스케이프 처리해 XSS 방지
 
-### 보안 고려사항
-- **Firebase 설정값(apiKey 등)**: 웹 앱에서 공개되도록 설계된 프로젝트 식별 값이며, 실제 데이터 보호는 Firestore 보안 규칙으로 처리
-- **공공데이터포털 인증키**: GitHub Pages는 정적 호스팅이라 브라우저가 API를 직접 호출하므로 키가 클라이언트에 노출되는 한계가 있음
-  - 대응: 무료 개발계정(일일 트래픽 제한) 사용, 과제 평가 종료 후 인증키 재발급 예정
-  - 개선 방향: Cloudflare Workers·Firebase Functions 등 서버리스 프록시를 두어 키를 서버 측에서만 사용
+**서버 없이** 브라우저가 API와 Firebase를 직접 호출하므로 정적 호스팅(GitHub Pages)만으로 모든 기능이 동작합니다.
+API 데이터와 사용자 데이터는 관광지 고유번호 **`contentId`** 로 연결됩니다.
 
-## 5. 배포 시 고려한 점
-- GitHub Pages(HTTPS)에서 혼합 콘텐츠 오류가 나지 않도록 API는 `https://` 주소로 호출하고, `http://`로 오는 이미지 URL은 `https://`로 변환
-- 인증키 오류 시 JSON 대신 XML이 오는 경우를 대비해 응답을 텍스트로 받아 파싱하고 오류 메시지를 화면에 표시
-- Encoding 키를 넣으면 이중 인코딩되는 문제를 막기 위해 키를 한 번 디코딩 후 `URLSearchParams`로 전달
-- 빌드가 필요 없는 정적 구조로 만들고, 파일을 루트에 두어 GitHub Pages 상대 경로 문제를 방지
+### 데이터 구조 (Firestore)
 
-## 6. 실행 방법
-1. `js/config.js`에 Firebase 설정값과 공공데이터포털 인증키 입력
-2. Firebase 콘솔에서 이메일/비밀번호 로그인 활성화, Firestore 생성 후 `firestore.rules` 내용 게시
-3. GitHub Pages 활성화 (Settings → Pages → `main` 브랜치 / root)
-
-## 7. 폴더 구조
 ```
-├─ index.html       # 화면 구조
-├─ style.css        # 스타일
-├─ config.js        # Firebase 설정, API 키
-├─ api.js           # 관광정보 API 호출 모듈
-├─ app.js           # 인증, 화면, Firestore, 코스 최적화 로직
+users/{uid}                       이름, 이메일, 관심지역, 마지막 검색조건, 최근 검색[]
+ ├─ bookmarks/{contentId}         찜한 장소 (제목, 이미지, 주소, 좌표)
+ ├─ reviews/{contentId}           내가 쓴 리뷰 (마이페이지용)
+ └─ courses/{autoId}              저장한 여행 코스 (경유지[], 총거리)
+
+places/{contentId}/reviews/{uid}  장소별 리뷰 (모든 사용자 공개)
+```
+
+---
+
+## 🔒 보안 & 안정성
+
+| 항목 | 처리 방법 |
+|---|---|
+| 사용자 데이터 보호 | **Firestore 보안 규칙**: `users/{uid}` 이하 데이터는 **본인만** 읽기·쓰기 |
+| 리뷰 위·변조 방지 | 리뷰 문서 ID = 작성자 uid → **본인 리뷰만** 수정·삭제, 별점 1~5 정수·내용 300자 이하 서버 측 검증 |
+| XSS 방지 | API 응답 문자열을 모두 HTML 이스케이프 후 화면에 출력 |
+| 혼합 콘텐츠 방지 | API는 `https://`로 호출, `http://`로 오는 이미지 URL은 `https://`로 변환 |
+| 인증키 인코딩 오류 방지 | Encoding 키를 넣어도 자동 디코딩 → 이중 인코딩 문제 차단 |
+| API 오류 대응 | 인증 오류 시 XML 응답까지 파싱해 원인 메시지 표시 + "다시 시도" 버튼 |
+| 사용자 경험 | 로딩 스켈레톤 · 결과 없음 · 오류 상태 화면, 모바일 반응형 |
+
+> **API 키 노출에 대하여** — Firebase `apiKey`는 웹에 공개되도록 설계된 식별 값이며 실제 보호는 보안 규칙이 담당합니다.
+> 공공데이터포털 인증키는 정적 호스팅 특성상 클라이언트에 노출될 수밖에 없어, **무료 개발계정(일일 트래픽 제한)** 을 사용하고 **평가 종료 후 키를 재발급**할 계획입니다. 향후에는 서버리스 프록시(Cloudflare Workers 등)로 키를 숨기는 구조로 개선할 수 있습니다.
+
+---
+
+## 🛠️ 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 배포 후 CSS·JS가 적용되지 않음 | GitHub 웹 업로드 시 `css/`, `js/` 폴더 구조가 사라져 상대 경로 불일치 | 파일을 루트에 평탄하게 배치하고 경로 수정 |
+| 회원가입 시 `auth/configuration-not-found` | Firebase 콘솔에서 Authentication 미활성화 | Authentication 시작 + 이메일/비밀번호 로그인 사용 설정 |
+| 가입 직후 이름이 이메일 앞부분으로 저장됨 | 가입 직후 `onAuthStateChanged`가 먼저 실행돼 기본값 문서를 생성 | 가입 처리 중에는 자동 로드를 건너뛰도록 플래그 처리 |
+| `index.html` 직접 실행 시 동작 안 함 | ES Module은 `file://` 환경에서 보안 정책상 차단 | 배포 URL(HTTPS)에서 테스트 |
+
+---
+
+## 📁 폴더 구조 & 실행 방법
+
+```
+├─ index.html       # 화면 구조 (탐색 · 코스 만들기 · 마이페이지 · 모달)
+├─ style.css        # 디자인 · 반응형
+├─ config.js        # Firebase 설정, API 인증키
+├─ api.js           # 관광공사 API 호출 모듈
+├─ app.js           # 인증 · Firestore · 화면 · 코스 최적화 알고리즘
 ├─ firestore.rules  # Firestore 보안 규칙
+├─ screenshot-*.jpg # README 화면 캡처
 └─ README.md
 ```
+
+1. `config.js`에 Firebase 설정값과 공공데이터포털 인증키 입력
+2. Firebase 콘솔에서 **Authentication(이메일/비밀번호)** 활성화, **Firestore** 생성 후 `firestore.rules` 게시
+3. GitHub → Settings → Pages → `main` 브랜치 / `root` 배포
+
+---
+
+## 🚀 향후 발전 방향
+
+- 🗓️ **1박 2일 이상 일정 분할**: 체류 시간을 반영해 코스를 날짜별로 자동 분배
+- 🛣️ **실제 도로 거리 반영**: 길찾기 API 연동으로 직선거리 → 실제 이동시간
+- 🔗 **코스 공유 링크**: 친구에게 내 여행 코스를 공유
+- ☁️ **날씨 API 결합**: 여행 날짜의 날씨에 따라 실내·실외 장소 추천
+
+<div align="center">
+<br>
+
+**데이터 제공** 한국관광공사 국문 관광정보 서비스 (공공데이터포털)
+
+</div>
