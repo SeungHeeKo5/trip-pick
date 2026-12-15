@@ -76,12 +76,11 @@ places/{contentId}/reviews/{uid} uid, name, rating, text, createdAt, updatedAt
 
 ## 7. 폴더 구조
 ```
-├─ index.html
-├─ css/style.css
-├─ js/
-│  ├─ config.js   # Firebase 설정, API 키
-│  ├─ api.js      # 관광정보 API 호출 모듈
-│  └─ app.js      # 인증, 화면, Firestore 로직
-├─ firestore.rules
+├─ index.html       # 화면 구조
+├─ style.css        # 스타일
+├─ config.js        # Firebase 설정, API 키
+├─ api.js           # 관광정보 API 호출 모듈
+├─ app.js           # 인증, 화면, Firestore, 코스 최적화 로직
+├─ firestore.rules  # Firestore 보안 규칙
 └─ README.md
 ```
