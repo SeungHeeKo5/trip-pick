@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripPick | 전국 관광지 탐색 & 나만의 여행 리스트</title>
+  <meta name="description" content="한국관광공사 Open API 기반 전국 관광지 탐색, 찜, 리뷰 서비스" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===== 헤더 ===== -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo" data-view="explore">✈️ Trip<span>Pick</span></a>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="explore">탐색</button>
+        <button class="nav-btn" data-view="course">코스 만들기</button>
+        <button class="nav-btn" data-view="mypage">마이페이지</button>
+      </nav>
+      <div class="user-area" id="userArea">
+        <button class="btn btn-primary btn-sm" id="openLoginBtn">로그인</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 탐색 화면 ===== -->
+    <section id="view-explore" class="view active">
+      <div class="hero">
+        <div class="container">
+          <h1 id="heroTitle">어디로 떠나볼까요?</h1>
+          <p class="hero-sub">한국관광공사 데이터로 전국의 관광지·축제·맛집을 찾아보세요.</p>
+
+          <form id="searchForm" class="search-box">
+            <select id="areaSelect" aria-label="지역"></select>
+            <select id="typeSelect" aria-label="유형"></select>
+            <input id="keywordInput" type="text" placeholder="키워드 (예: 한옥, 해수욕장, 벚꽃)" maxlength="30" />
+            <button type="submit" class="btn btn-primary">검색</button>
+          </form>
+
+          <div class="hero-tools">
+            <button type="button" class="btn btn-ghost btn-sm" id="nearbyBtn">📍 내 주변 여행지</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="randomBtn">🎲 오늘 어디 갈까?</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="pinAreaBtn">📌 이 지역을 관심 지역으로 고정</button>
+          </div>
+
+          <div id="recentWrap" class="recent-wrap hidden">
+            <span class="recent-label">최근 검색</span>
+            <div id="recentChips" class="chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="result-head">
+          <h2 id="resultTitle">관광 정보</h2>
+          <span id="resultCount" class="muted"></span>
+        </div>
+        <div id="resultGrid" class="grid"></div>
+        <div id="resultStatus" class="status"></div>
+        <div class="center">
+          <button id="moreBtn" class="btn btn-outline hidden">더 보기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 코스 만들기 ===== -->
+    <section id="view-course" class="view">
+      <div class="container course-page">
+        <div class="course-intro">
+          <h1>🗺️ 최적 여행 코스 만들기</h1>
+          <p class="muted">찜한 장소 중 가고 싶은 곳을 고르면, 관광공사 좌표 데이터로 거리를 계산해 <b>가장 짧은 이동 순서</b>를 자동으로 짜드려요.</p>
+        </div>
+        <div class="course-layout">
+          <div class="card">
+            <div class="card-head">
+              <h3>1. 방문할 장소 선택</h3>
+              <button class="btn btn-ghost btn-sm" id="selectAllBtn">전체 선택</button>
+            </div>
+            <ul id="coursePickList" class="pick-list"></ul>
+            <label class="check-row"><input type="checkbox" id="startFromMe" /> 📍 내 현재 위치에서 출발</label>
+            <button class="btn btn-primary btn-block" id="optimizeBtn">✨ 최적 동선 만들기</button>
+          </div>
+          <div class="card" id="courseResultCard">
+            <h3>2. 추천 코스</h3>
+            <div id="courseResult"><p class="muted">왼쪽에서 장소를 2곳 이상 선택한 뒤 버튼을 눌러주세요.</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💾 저장한 코스</h3>
+          <ul id="savedCourseList" class="saved-course-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 마이페이지 ===== -->
+    <section id="view-mypage" class="view">
+      <div class="container mypage">
+        <div class="profile-card card">
+          <div class="avatar" id="profileAvatar">?</div>
+          <div>
+            <h2 id="profileName">-</h2>
+            <p class="muted" id="profileEmail">-</p>
+            <p class="muted small" id="profileJoined"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📌 관심 지역 설정</h3>
+          <p class="muted small">설정한 지역은 다음 접속 시 자동으로 불러와집니다.</p>
+          <div class="row">
+            <select id="favAreaSelect"></select>
+            <button class="btn btn-primary btn-sm" id="saveFavAreaBtn">저장</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>🕘 최근 검색 기록</h3>
+            <button class="btn btn-ghost btn-sm" id="clearRecentBtn">전체 삭제</button>
+          </div>
+          <ul id="recentList" class="recent-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>❤️ 나의 찜 목록 <span id="bookmarkCount" class="badge">0</span></h3>
+          </div>
+          <div id="bookmarkGrid" class="grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>✍️ 내가 쓴 리뷰</h3>
+          <ul id="myReviewList" class="my-review-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      데이터 제공: 한국관광공사 국문 관광정보 서비스 (공공데이터포털) · TripPick
+    </div>
+  </footer>
+
+  <!-- ===== 로그인/회원가입 모달 ===== -->
+  <div class="modal hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-box auth-box">
+      <button class="modal-close" data-close>&times;</button>
+      <div class="tabs">
+        <button class="tab active" data-tab="login">로그인</button>
+        <button class="tab" data-tab="signup">회원가입</button>
+      </div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <label>이메일<input type="email" id="loginEmail" placeholder="example@email.com" autocomplete="email" /></label>
+        <label>비밀번호<input type="password" id="loginPw" placeholder="비밀번호" autocomplete="current-password" /></label>
+        <p class="form-error" id="loginError"></p>
+        <button type="submit" class="btn btn-primary btn-block">로그인</button>
+      </form>
+
+      <form id="signupForm" class="auth-form hidden" novalidate>
+        <label>이름<input type="text" id="signupName" placeholder="화면에 표시될 이름" maxlength="20" autocomplete="name" /></label>
+        <label>이메일(ID)<input type="email" id="signupEmail" placeholder="example@email.com" autocomplete="email" />
+          <small class="hint" id="emailHint"></small></label>
+        <label>비밀번호<input type="password" id="signupPw" placeholder="6자 이상" autocomplete="new-password" /></label>
+        <label>비밀번호 확인<input type="password" id="signupPw2" placeholder="비밀번호 재입력" autocomplete="new-password" />
+          <small class="hint" id="pwHint"></small></label>
+        <p class="form-error" id="signupError"></p>
+        <button type="submit" class="btn btn-primary btn-block">회원가입</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 상세 모달 ===== -->
+  <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-box detail-box">
+      <button class="modal-close" data-close>&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

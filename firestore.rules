@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 사용자 정보 + 하위 데이터(찜, 내 리뷰 사본): 본인만 읽기/쓰기
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{sub=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // 장소별 리뷰: 누구나 읽기, 본인 리뷰(문서 ID = uid)만 작성/수정/삭제
+    match /places/{placeId}/reviews/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 300;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
