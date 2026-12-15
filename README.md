@@ -3,8 +3,8 @@
 > 한국관광공사 Open API로 전국의 관광지를 찾고, 찜한 장소들로 **이동거리가 가장 짧은 여행 코스를 자동으로 설계**해주는 웹 서비스입니다.
 > "정보 조회"에서 끝나지 않고 **찜 → 동선 최적화 → 코스 저장**까지 여행 계획 전 과정을 한 곳에서 해결합니다.
 
-- 🔗 **배포 주소**: https://GITHUB_ID.github.io/REPO_NAME/
-- 📦 **레포지토리**: https://github.com/GITHUB_ID/REPO_NAME
+- 🔗 **배포 주소**: https://seungheeko5.github.io/trip-pick/
+- 📦 **레포지토리**: https://github.com/SeungHeeKo5/trip-pick
 
 ---
 
@@ -63,11 +63,17 @@ places/{contentId}/reviews/{uid} uid, name, rating, text, createdAt, updatedAt
 - Firestore 보안 규칙(`firestore.rules`): 사용자 데이터는 **본인만** 읽기/쓰기, 리뷰는 누구나 읽기 가능하지만 **본인 리뷰만** 작성·수정·삭제, 별점 1~5 정수 / 내용 300자 이하 검증
 - API 응답 문자열은 모두 HTML 이스케이프 처리해 XSS 방지
 
+### 보안 고려사항
+- **Firebase 설정값(apiKey 등)**: 웹 앱에서 공개되도록 설계된 프로젝트 식별 값이며, 실제 데이터 보호는 Firestore 보안 규칙으로 처리
+- **공공데이터포털 인증키**: GitHub Pages는 정적 호스팅이라 브라우저가 API를 직접 호출하므로 키가 클라이언트에 노출되는 한계가 있음
+  - 대응: 무료 개발계정(일일 트래픽 제한) 사용, 과제 평가 종료 후 인증키 재발급 예정
+  - 개선 방향: Cloudflare Workers·Firebase Functions 등 서버리스 프록시를 두어 키를 서버 측에서만 사용
+
 ## 5. 배포 시 고려한 점
 - GitHub Pages(HTTPS)에서 혼합 콘텐츠 오류가 나지 않도록 API는 `https://` 주소로 호출하고, `http://`로 오는 이미지 URL은 `https://`로 변환
 - 인증키 오류 시 JSON 대신 XML이 오는 경우를 대비해 응답을 텍스트로 받아 파싱하고 오류 메시지를 화면에 표시
 - Encoding 키를 넣으면 이중 인코딩되는 문제를 막기 위해 키를 한 번 디코딩 후 `URLSearchParams`로 전달
-- 빌드가 필요 없는 정적 구조로 만들어 GitHub Pages 경로 문제를 원천 차단
+- 빌드가 필요 없는 정적 구조로 만들고, 파일을 루트에 두어 GitHub Pages 상대 경로 문제를 방지
 
 ## 6. 실행 방법
 1. `js/config.js`에 Firebase 설정값과 공공데이터포털 인증키 입력
